@@ -130,17 +130,17 @@ sensor:
   # US EPA AQI from PM2.5
   # --------------------------------------------------------------------------
   # Calculated using the official EPA linear interpolation formula across
-  # the seven PM2.5 concentration breakpoints. Gives a standardised 0-500
+  # the six PM2.5 concentration breakpoints. Gives a standardised 0-500
   # index comparable to outdoor AQI values in weather apps.
   #
   # Breakpoints (24h avg µg/m³ → AQI):
-  #   0–12      Good            (  0– 50)
-  #   12.1–35.4 Moderate        ( 51–100)
-  #   35.5–55.4 Unhealthy/Sens  (101–150)
-  #   55.5–150  Unhealthy       (151–200)
-  #   150.5–250 Very Unhealthy  (201–300)
-  #   250.5–350 Hazardous       (301–400)
-  #   350.5–500 Hazardous+      (401–500)
+  #   0.0–9.0     Good            (  0– 50)
+  #   9.1–35.4    Moderate        ( 51–100)
+  #   35.5–55.4   Unhealthy/Sens  (101–150)
+  #   55.5–125.4  Unhealthy       (151–200)
+  #   125.5–225.4 Very Unhealthy  (201–300)
+  #   225.5–325.4 Hazardous       (301–500)
+  #   above 325.4 Hazardous       (capped at 500)
   - platform: template
     name: "EPA AQI (PM2.5)"
     id: epa_aqi
@@ -150,12 +150,12 @@ sensor:
     update_interval: 30s
     lambda: |-
       if (!id(pm_2_5).has_state() || isnan(id(pm_2_5).state)) return NAN;
-      float c = id(pm_2_5).state;
-      const float c_lo[] = {  0.0f,  12.1f,  35.5f,  55.5f, 150.5f, 250.5f, 350.5f };
-      const float c_hi[] = { 12.0f,  35.4f,  55.4f, 150.4f, 250.4f, 350.4f, 500.4f };
-      const float i_lo[] = {  0.0f,  51.0f, 101.0f, 151.0f, 201.0f, 301.0f, 401.0f };
-      const float i_hi[] = { 50.0f, 100.0f, 150.0f, 200.0f, 300.0f, 400.0f, 500.0f };
-      for (int i = 0; i < 7; i++) {
+      float c = floorf(id(pm_2_5).state * 10.0f) / 10.0f;  // truncate to 0.1 µg/m³
+      const float c_lo[] = {  0.0f,   9.1f,  35.5f,  55.5f, 125.5f, 225.5f };
+      const float c_hi[] = {  9.0f,  35.4f,  55.4f, 125.4f, 225.4f, 325.4f };
+      const float i_lo[] = {  0.0f,  51.0f, 101.0f, 151.0f, 201.0f, 301.0f };
+      const float i_hi[] = { 50.0f, 100.0f, 150.0f, 200.0f, 300.0f, 500.0f };
+      for (int i = 0; i < 6; i++) {
         if (c >= c_lo[i] && c <= c_hi[i])
           return i_lo[i] + (c - c_lo[i]) * (i_hi[i] - i_lo[i]) / (c_hi[i] - c_lo[i]);
       }
