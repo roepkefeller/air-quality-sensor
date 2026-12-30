@@ -138,6 +138,8 @@ The PCB is a 4-layer board designed in [KiCad](https://www.kicad.org/). Bare boa
 
 Layer stackup: signal / GND plane / power plane / signal. The dedicated ground and power planes provide clean returns and reduce radiated noise — important given the sensitive gas sensors on the same board.
 
+**ECAD Forge** · [Schematic](https://ecadforge.app/?url=https%3A%2F%2Fgithub.com%2Froepkefeller%2Fair-quality-sensor%2Fblob%2Fmain%2Fhardware%2Fpcb%2Fair_quality_sensor%2Fair_quality_sensor.kicad_sch&view=schematic) · [PCB layout](https://ecadforge.app/?url=https%3A%2F%2Fgithub.com%2Froepkefeller%2Fair-quality-sensor%2Fblob%2Fmain%2Fhardware%2Fpcb%2Fair_quality_sensor%2Fair_quality_sensor.kicad_pcb&view=pcb)
+
 The board uses a mix of 0402 and 0603 passives, with all ICs in small SMD packages. The custom footprint for the SGP41 (`air_quality_footprints.pretty/`) is included in the repository because it is not in the standard KiCad library.
 
 ---
